@@ -41,6 +41,25 @@ class CleanupTests(unittest.TestCase):
         for checkbox, value in self.window.components[category]:
             checkbox.setChecked(value in values)
 
+    def test_theme_switch_preserves_preview_and_selection(self):
+        self.preview()
+        self.window.files.item(0).setCheckState(Qt.Unchecked)
+        dark_style = self.window.styleSheet()
+        self.assertEqual(self.window.theme_button.text(), "Light theme")
+
+        self.window.theme_button.click()
+        self.assertEqual(self.window.theme_button.text(), "Dark theme")
+        self.assertIn("background-color: #f4f5f7", self.window.styleSheet())
+        self.assertEqual(self.window.files.count(), 2)
+        self.assertEqual(self.window.files.item(0).checkState(), Qt.Unchecked)
+        self.assertTrue(self.window.delete_button.isEnabled())
+        self.assertEqual(self.window.combined_filters.text(), "R-O0A")
+
+        self.window.theme_button.click()
+        self.assertEqual(self.window.theme_button.text(), "Light theme")
+        self.assertEqual(self.window.styleSheet(), dark_style)
+        self.assertEqual(self.window.files.item(0).checkState(), Qt.Unchecked)
+
     def test_matching_is_recursive_case_sensitive_and_filename_only(self):
         self.assertEqual(
             matching_files(str(self.root), [" R-O0A", " R-O0A"]),

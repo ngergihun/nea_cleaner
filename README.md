@@ -100,6 +100,10 @@ sign and notarize the app; see Apple's
 
 ## How to use
 
+Use **Light theme** or **Dark theme** at the top of the window to switch
+appearance without changing the current selections or preview. The app starts
+in dark mode each time.
+
 1. Choose a folder. The app searches files in that folder and its subfolders;
    it does not delete folders.
 2. Select filename filters:

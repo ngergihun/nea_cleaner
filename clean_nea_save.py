@@ -3,6 +3,7 @@
 import os
 import sys
 from itertools import product
+from string import Template
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -24,70 +25,98 @@ from PySide6.QtWidgets import (
 )
 
 
-STYLESHEET = """
+STYLESHEET = Template("""
 QMainWindow, QWidget#root {
-    background-color: #1e1e1e;
-    color: #cccccc;
+    background-color: $background;
+    color: $text;
     font-family: "Segoe UI";
     font-size: 13px;
 }
-QMessageBox { background-color: #252526; }
+QMessageBox { background-color: $card; }
 QFrame#card {
-    background-color: #252526;
-    border: 1px solid #3c3c3c;
+    background-color: $card;
+    border: 1px solid $card_border;
     border-radius: 6px;
 }
-QLabel { color: #cccccc; }
-QLabel#title { color: #ffffff; font-size: 22px; font-weight: 600; }
-QLabel#subtitle, QLabel#hint { color: #a6a6a6; }
-QLabel#sectionTitle { color: #f0f0f0; font-size: 15px; font-weight: 600; }
-QLabel#category { color: #bcbcbc; font-weight: 600; }
+QLabel { color: $text; }
+QLabel#title { color: $title; font-size: 22px; font-weight: 600; }
+QLabel#subtitle, QLabel#hint { color: $muted; }
+QLabel#sectionTitle { color: $section_title; font-size: 15px; font-weight: 600; }
+QLabel#category { color: $category; font-weight: 600; }
 QLabel#status {
-    color: #c8dff0;
-    background-color: #094771;
+    color: $status_text;
+    background-color: $status_background;
     border-radius: 3px;
     padding: 5px 10px;
 }
 QLineEdit, QListWidget {
-    background-color: #1e1e1e;
-    color: #e6e6e6;
-    border: 1px solid #454545;
+    background-color: $background;
+    color: $input_text;
+    border: 1px solid $input_border;
     border-radius: 3px;
     padding: 6px;
-    selection-background-color: #094771;
+    selection-background-color: $selection;
     selection-color: #ffffff;
 }
-QLineEdit:focus, QListWidget:focus { border: 1px solid #007acc; }
+QLineEdit { placeholder-text-color: $muted; }
+QLineEdit:focus, QListWidget:focus { border: 1px solid $focus; }
 QListWidget::item { padding: 4px; }
-QListWidget::item:selected { background-color: #094771; color: #ffffff; }
+QListWidget::item:selected { background-color: $selection; color: #ffffff; }
 QListWidget::indicator:unchecked {
-    background-color: #252526;
-    border: 1px solid #a6a6a6;
+    background-color: $card;
+    border: 1px solid $muted;
     border-radius: 3px;
 }
-QCheckBox { color: #dedede; spacing: 6px; padding: 2px; }
+QCheckBox { color: $checkbox_text; spacing: 6px; padding: 2px; }
 QPushButton {
-    background-color: #3a3d41;
-    color: #ffffff;
-    border: 1px solid #505357;
+    background-color: $button;
+    color: $button_text;
+    border: 1px solid $button_border;
     border-radius: 3px;
     padding: 6px 14px;
 }
-QPushButton:hover { background-color: #50545a; }
-QPushButton:pressed { background-color: #292b2e; }
+QPushButton:hover { background-color: $button_hover; }
+QPushButton:pressed { background-color: $button_pressed; }
 QPushButton:focus { border: 1px solid #42a5f5; }
-QPushButton:disabled { background-color: #303030; color: #858585; border-color: #3c3c3c; }
-QPushButton#primary { background-color: #007acc; border-color: #007acc; }
+QPushButton:disabled { background-color: $disabled_background; color: $disabled_text; border-color: $card_border; }
+QPushButton#primary { background-color: #007acc; color: #ffffff; border-color: #007acc; }
 QPushButton#primary:hover { background-color: #168de2; }
 QPushButton#primary:pressed { background-color: #005a9e; }
-QPushButton#delete { background-color: #a1260d; border-color: #c53920; }
+QPushButton#delete { background-color: #a1260d; color: #ffffff; border-color: #c53920; }
 QPushButton#delete:hover { background-color: #bf3218; }
 QPushButton#delete:pressed { background-color: #7d1d0a; }
-QPushButton#delete:disabled { background-color: #303030; color: #858585; border-color: #3c3c3c; }
-QScrollBar:vertical { background: #252526; width: 10px; margin: 0; }
-QScrollBar::handle:vertical { background: #555555; min-height: 25px; border-radius: 4px; }
+QPushButton#delete:disabled { background-color: $disabled_background; color: $disabled_text; border-color: $card_border; }
+QScrollBar:vertical { background: $card; width: 10px; margin: 0; }
+QScrollBar::handle:vertical { background: $scrollbar; min-height: 25px; border-radius: 4px; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-"""
+""")
+
+THEMES = {
+    "Dark": {
+        "background": "#1e1e1e", "text": "#cccccc", "card": "#252526",
+        "card_border": "#3c3c3c", "title": "#ffffff", "muted": "#a6a6a6",
+        "section_title": "#f0f0f0", "category": "#bcbcbc",
+        "status_text": "#c8dff0", "status_background": "#094771",
+        "input_text": "#e6e6e6", "input_border": "#454545",
+        "selection": "#094771", "focus": "#007acc", "checkbox_text": "#dedede",
+        "button": "#3a3d41", "button_text": "#ffffff", "button_border": "#505357",
+        "button_hover": "#50545a", "button_pressed": "#292b2e",
+        "disabled_background": "#303030", "disabled_text": "#858585",
+        "scrollbar": "#555555",
+    },
+    "Light": {
+        "background": "#f4f5f7", "text": "#24292f", "card": "#ffffff",
+        "card_border": "#d0d7de", "title": "#17212b", "muted": "#57606a",
+        "section_title": "#24292f", "category": "#424a53",
+        "status_text": "#06456f", "status_background": "#d9efff",
+        "input_text": "#24292f", "input_border": "#a8b1ba",
+        "selection": "#075b95", "focus": "#007acc", "checkbox_text": "#24292f",
+        "button": "#f0f2f4", "button_text": "#24292f", "button_border": "#a8b1ba",
+        "button_hover": "#e0e5e9", "button_pressed": "#cdd5dc",
+        "disabled_background": "#e9ecef", "disabled_text": "#6e7781",
+        "scrollbar": "#9ca6af",
+    },
+}
 
 
 def filesystem_path(path):
@@ -119,7 +148,7 @@ class CleanupWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("neaSNOM file cleanup")
         self.resize(900, 760)
-        self.setStyleSheet(STYLESHEET)
+        self.setStyleSheet(STYLESHEET.substitute(THEMES["Dark"]))
         self.folder = ""
 
         container = QWidget()
@@ -133,7 +162,14 @@ class CleanupWindow(QMainWindow):
         title.setObjectName("title")
         subtitle = QLabel("Select filters, review matches, and remove unwanted exports.")
         subtitle.setObjectName("subtitle")
-        layout.addWidget(title)
+        title_row = QHBoxLayout()
+        title_row.addWidget(title)
+        title_row.addStretch()
+        self.theme_button = QPushButton("Light theme")
+        self.theme_button.setCheckable(True)
+        self.theme_button.toggled.connect(self.toggle_theme)
+        title_row.addWidget(self.theme_button)
+        layout.addLayout(title_row)
         layout.addWidget(subtitle)
 
         folder_card = QFrame()
@@ -258,6 +294,11 @@ class CleanupWindow(QMainWindow):
         self.status.setObjectName("status")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+
+    def toggle_theme(self, light):
+        theme = "Light" if light else "Dark"
+        self.setStyleSheet(STYLESHEET.substitute(THEMES[theme]))
+        self.theme_button.setText("Dark theme" if light else "Light theme")
 
     def selected_components(self):
         return [
