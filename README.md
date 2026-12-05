@@ -110,6 +110,8 @@ in dark mode each time.
    - To build filters, choose at least one option in **each** row: Direction
      (`R-` for reverse or an empty prefix for forward), Channel (`M`, `O`, `A`,
      `B`), Order (`0`–`5`), and Type (`A` for amplitude or `P` for phase).
+     By default, both directions, channel `M`, all orders, amplitude, and phase
+     are selected; review these defaults before previewing.
      Multiple selections generate every combination. For example, reverse,
      channels `M` and `O`, order `2`, and phase produce `R-M2P` and `R-O2P`.
    - Add custom filename strings to use instead of or alongside the component

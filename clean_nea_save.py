@@ -209,6 +209,12 @@ class CleanupWindow(QMainWindow):
             ("Order", tuple((str(value), str(value)) for value in range(6))),
             ("Type", (("Amplitude (A)", "A"), ("Phase (P)", "P"))),
         )
+        defaults = {
+            "Direction": {"R-", ""},
+            "Channel": {"M"},
+            "Order": {"0", "2", "3", "4", "5"},
+            "Type": {"A", "P"},
+        }
         for row, (category, options) in enumerate(categories):
             category_label = QLabel(category)
             category_label.setObjectName("category")
@@ -216,6 +222,7 @@ class CleanupWindow(QMainWindow):
             self.components[category] = []
             for column, (label, value) in enumerate(options, 1):
                 checkbox = QCheckBox(label)
+                checkbox.setChecked(value in defaults[category])
                 self.components[category].append((checkbox, value))
                 component_layout.addWidget(checkbox, row, column)
                 checkbox.toggled.connect(self.components_changed)
@@ -294,6 +301,8 @@ class CleanupWindow(QMainWindow):
         self.status.setObjectName("status")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.components_changed()
+        self.status.setText("Choose a folder and review the filters.")
 
     def toggle_theme(self, light):
         theme = "Light" if light else "Dark"

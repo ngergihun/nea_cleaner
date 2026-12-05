@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from shiboken6 import delete
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -27,6 +28,7 @@ class CleanupTests(unittest.TestCase):
         (self.root / "match-folder" / "keep.txt").write_text("c")
         (self.root / "sample r-o0a.txt").write_text("d")
         self.window = CleanupWindow()
+        self.addCleanup(delete, self.window)
         self.addCleanup(self.window.close)
         self.window.folder = str(self.root)
 
@@ -40,6 +42,30 @@ class CleanupTests(unittest.TestCase):
     def select_components(self, category, *values):
         for checkbox, value in self.window.components[category]:
             checkbox.setChecked(value in values)
+
+    def clear_components(self):
+        for category in self.window.components:
+            self.select_components(category)
+
+    def test_default_components_and_preview(self):
+        self.assertEqual(self.window.selected_components(), [
+            ["R-", ""], ["M"], ["0", "2", "3", "4", "5"], ["A", "P"],
+        ])
+        expected = {
+            f"{direction}M{order}{kind}"
+            for direction in ("R-", "")
+            for order in (0, 2, 3, 4, 5)
+            for kind in ("A", "P")
+        }
+        self.assertEqual(set(self.window.combined_filters.text().split(", ")), expected)
+        self.assertEqual(self.window.combined_filters.toolTip(), self.window.combined_filters.text())
+        (self.root / "sample R-M0A.txt").write_text("a")
+        (self.root / "sample M5P.txt").write_text("b")
+        self.window.scan()
+        self.assertEqual(
+            {self.window.files.item(i).text() for i in range(self.window.files.count())},
+            {"sample R-M0A.txt", "sample M5P.txt"},
+        )
 
     def test_theme_switch_preserves_preview_and_selection(self):
         self.preview()
@@ -130,6 +156,7 @@ class CleanupTests(unittest.TestCase):
         self.assertFalse(self.window.delete_button.isEnabled())
 
     def test_empty_combination_is_rejected(self):
+        self.clear_components()
         with patch.object(QMessageBox, "warning") as warning:
             self.window.scan()
         warning.assert_called_once()
@@ -138,6 +165,7 @@ class CleanupTests(unittest.TestCase):
         self.assertFalse(self.window.delete_button.isEnabled())
 
     def test_custom_filters_work_alone_and_alongside_components(self):
+        self.clear_components()
         self.window.new_custom_filter.setText("keep.txt")
         self.window.add_custom_filter()
         self.window.scan()
@@ -155,6 +183,7 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(self.window.custom_filters.count(), 1)
 
     def test_custom_filter_preserves_spaces_and_rejects_empty_or_duplicate(self):
+        self.clear_components()
         self.window.new_custom_filter.setText(" R-O0A")
         self.window.add_custom_filter()
         self.assertEqual(self.window.custom_filters.item(1).text(), " R-O0A")
@@ -169,6 +198,7 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(self.window.custom_filters.count(), 2)
 
     def test_default_gwy_filter_requires_selection(self):
+        self.clear_components()
         (self.root / "sample.gwy").write_text("g")
         item = self.window.custom_filters.item(0)
         self.assertEqual(item.text(), ".gwy")
